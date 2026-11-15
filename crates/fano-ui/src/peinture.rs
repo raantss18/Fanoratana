@@ -48,7 +48,7 @@ fn famille(p: Police) -> FontFamily {
 /// Les images du coffre, décodées une fois.
 #[derive(Default)]
 pub struct Images {
-    cache: HashMap<String, Option<TextureHandle>>,
+    cache: HashMap<String, (u64, Option<TextureHandle>)>,
     /// La mise en page des éléments (textes, formules, tableaux, repères), gardée d'une image à l'autre : la
     /// refaire à chaque image coûtait la moitié du dessin d'une page pleine. Clé : l'empreinte du contenu, donc
     /// un élément modifié est remis en page, et rien d'autre.
@@ -90,16 +90,47 @@ impl Images {
     }
 }
 
+/// Au plus ce nombre d'images gardées en mémoire graphique (un PDF de 200 pages en ferait 3 Go).
+const TEXTURES_MAX: usize = 12;
+
 impl Images {
+    /// La texture d'une image, décodée à la première demande ; les moins récemment dessinées sont oubliées
+    /// (elles seront relues si on revient dessus).
     pub fn texture(&mut self, ctx: &egui::Context, coffre: &Path, fichier: &str) -> Option<TextureHandle> {
-        self.cache
-            .entry(fichier.to_owned())
-            .or_insert_with(|| {
+        let passe = ctx.cumulative_pass_nr();
+        if !self.cache.contains_key(fichier) {
+            if self.cache.len() >= TEXTURES_MAX {
+                self.oublier_les_plus_anciennes(passe);
+            }
+            let tex = (|| {
                 let octets = std::fs::read(fano_core::coffre::chemin_media(coffre, fichier)?).ok()?;
                 let img = decoder(&octets, fichier)?;
                 Some(ctx.load_texture(fichier, img, egui::TextureOptions::LINEAR))
-            })
-            .clone()
+            })();
+            self.cache.insert(fichier.to_owned(), (passe, tex));
+        }
+        let e = self.cache.get_mut(fichier)?;
+        e.0 = passe;
+        e.1.clone()
+    }
+
+    /// Oublie les images qui ne sont pas de cette passe, des plus anciennes aux plus récentes, jusqu'à la moitié du maximum.
+    fn oublier_les_plus_anciennes(&mut self, passe: u64) {
+        let mut vus: Vec<(u64, String)> = self.cache.iter().map(|(k, (v, _))| (*v, k.clone())).collect();
+        vus.sort();
+        for (v, k) in vus {
+            if self.cache.len() <= TEXTURES_MAX / 2 {
+                break;
+            }
+            if v != passe {
+                self.cache.remove(&k);
+            }
+        }
+    }
+
+    #[cfg(test)]
+    pub fn textures_gardees(&self) -> usize {
+        self.cache.len()
     }
 }
 
@@ -313,7 +344,12 @@ pub fn page(
         2.0,
         Color32::from_black_alpha(28),
     );
+    // Une page hors de l'écran n'est pas dessinée : son image ne doit être ni décodée ni gardée.
+    let visible = p.clip_rect().intersects(rect.expand(8.0));
     for pr in fano_render::scene::fond_de_page(page, w, h) {
+        if !visible && matches!(pr, fano_render::Prim::Image { .. }) {
+            continue;
+        }
         prim(p, r, &pr, images, coffre);
     }
     let surligne = |e: &&Element| matches!(e, Element::Encre(t) if t.surligneur);
@@ -328,6 +364,27 @@ pub fn page(
 #[cfg(test)]
 mod tests_images {
     use super::*;
+
+    /// Audit du 2026-11-15 : les textures d'un long PDF ne se libéraient jamais.
+    #[test]
+    fn les_textures_anciennes_sont_oubliees() {
+        let dir = tempfile::tempdir().unwrap();
+        let ctx = egui::Context::default();
+        let mut png = tiny_skia::Pixmap::new(4, 4).unwrap();
+        png.fill(tiny_skia::Color::from_rgba8(0, 0, 0, 255));
+        let octets = png.encode_png().unwrap();
+        std::fs::create_dir_all(dir.path().join("medias")).unwrap();
+        let mut images = Images::default();
+        for i in 0..40 {
+            let nom = format!("medias/p{i}.png");
+            std::fs::write(dir.path().join(&nom), &octets).unwrap();
+            ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+            assert!(images.texture(&ctx, dir.path(), &nom).is_some());
+            assert!(images.textures_gardees() <= TEXTURES_MAX);
+        }
+        // Une image oubliée se relit sans erreur.
+        assert!(images.texture(&ctx, dir.path(), "medias/p0.png").is_some());
+    }
 
     /// Relecture du 2026-11-15 : un SVG inséré pouvait faire lire un fichier du disque (`<image href="/…">`).
     #[test]

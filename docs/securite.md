@@ -35,7 +35,7 @@ fichiers de verrouillage (`Cargo.lock`, `apps/fanoratana-android/Cargo.lock`).
 ## Reste à faire
 
 - Copie Android d'un document reçu faite sur le fil de l'interface (bornée à 200 Mo, mais un gros fichier fige l'écran).
-- Textures jamais libérées : un PDF de 200 pages parcouru en entier garde environ 8 Mo par page vue.
+- ✅ Textures jamais libérées (corrigé le 2026-11-15) : au plus 12 images gardées, les plus anciennes oubliées, et le fond d'une page hors de l'écran n'est plus décodé (`les_textures_anciennes_sont_oubliees`).
 - Annuler garde jusqu'à 100 copies de toutes les pages ; à réduire à la page touchée.
 - Modèle des formules : présence vérifiée à la taille après téléchargement, pas à l'empreinte à chaque lancement.
 - Dépendances Java (ML Kit, AndroidX) : pas d'outil d'audit lancé ; versions à suivre à la main.

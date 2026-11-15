@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Un long PDF n'use plus la mémoire : seules les pages visibles sont décodées et les plus anciennes sont libérées. / A long PDF no longer eats memory: only visible pages are decoded and the oldest are released.
+
 ## [0.0.5] — 2026-11-15
 
 - Plus fluide : la mise en page des textes, formules, tableaux et repères n'est plus refaite à chaque image, et ce qui est hors de l'écran n'est plus dessiné.
