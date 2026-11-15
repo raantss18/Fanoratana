@@ -459,3 +459,36 @@ fn preparer_maths(dir: &std::path::Path) {
 fn cours_de_maths() {
     capture_avec("maths", egui::vec2(800.0, 1100.0), preparer_maths, |_| {});
 }
+
+/// Un long document : douze pages d'un même sujet.
+fn preparer_long(dir: &std::path::Path) {
+    let coffre = Coffre::ouvrir(dir.join("Cours")).unwrap();
+    let n = coffre.creer_niveau("Terminale").unwrap();
+    let c = coffre.creer_chapitre(&n, "Maths").unwrap();
+    let mut pix = tiny_skia::Pixmap::new(595, 842).unwrap();
+    pix.fill(tiny_skia::Color::WHITE);
+    let fond = coffre
+        .importer_media("long-p1.png", &pix.encode_png().unwrap())
+        .unwrap();
+    let chemin = coffre.creer_lecon(&c, "Long sujet", Format::A4).unwrap();
+    let l = fano_core::Lecon::annotee("Long sujet", 595.0, 842.0, vec![fond; 12]);
+    coffre.ecrire_lecon(&chemin, &l).unwrap();
+    std::fs::write(
+        dir.join("reglages.json"),
+        format!("{{\"derniere_lecon\": {:?}}}", chemin.to_string_lossy()),
+    )
+    .unwrap();
+}
+
+/// « Aller à la page » : la page choisie vient au milieu de l'écran, du début à la fin du document.
+#[test]
+fn aller_a_une_page() {
+    capture_avec("aller-page", egui::vec2(800.0, 1280.0), preparer_long, |h| {
+        for n in [7usize, 11, 0, 3] {
+            h.state_mut().as_mut().unwrap().aller_a_page(n);
+            h.run_steps(4);
+            assert_eq!(h.state().as_ref().unwrap().page_courante(), n, "page {n}");
+        }
+        h.state_mut().as_mut().unwrap().ouvrir_aller_a_page();
+    });
+}

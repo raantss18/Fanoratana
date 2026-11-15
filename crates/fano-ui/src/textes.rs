@@ -60,6 +60,7 @@ textes! {
     Valider => "Valider", "Done";
     PageSuivante => "Page suivante", "Next page";
     PagePrecedente => "Page précédente", "Previous page";
+    AllerPage => "Aller à la page", "Go to page";
     AjouterPage => "Ajouter une page", "Add a page";
     SupprimerPage => "Supprimer cette page", "Delete this page";
     InsererImage => "Insérer une image", "Insert an image";

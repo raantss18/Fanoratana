@@ -202,6 +202,61 @@ impl Fanoratana {
                     self.nouveau_texte_clavier();
                 }
             });
+        // Bas centre : « 3 / 40 », pour aller à une page d'un long document.
+        let pages = self.ouverte.as_ref().map_or(0, |o| o.lecon.pages.len());
+        if pages > 1 {
+            let vue = self.page_vue.min(pages - 1);
+            egui::Area::new("coin-bas-centre".into())
+                .anchor(Align2::CENTER_BOTTOM, vec2((g - d) / 2.0, -MARGE - b - 66.0))
+                .order(egui::Order::Foreground)
+                .show(ctx, |ui| {
+                    let texte = format!("{} / {}", vue + 1, pages);
+                    ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+                        if pastille(ui, Icone::Page, &texte).clicked() {
+                            self.aller_ouvert = !self.aller_ouvert;
+                        }
+                        if self.aller_ouvert {
+                            Frame::new()
+                                .fill(teinte::PAPIER)
+                                .corner_radius(16)
+                                .shadow(ombre())
+                                .stroke(Stroke::new(1.0, teinte::FILET))
+                                .inner_margin(Margin::same(10))
+                                .show(ui, |ui| {
+                                    ui.set_width(300.0);
+                                    let mut n = vue + 1;
+                                    ui.horizontal(|ui| {
+                                        let b = vec2(48.0, 48.0);
+                                        if ui
+                                            .add_sized(b, egui::Button::new("‹"))
+                                            .on_hover_text(t(l, T::PagePrecedente))
+                                            .clicked()
+                                        {
+                                            n = n.saturating_sub(1).max(1);
+                                            self.aller = Some(n - 1);
+                                        }
+                                        ui.spacing_mut().slider_width = 130.0;
+                                        if ui
+                                            .add(egui::Slider::new(&mut n, 1..=pages).show_value(false))
+                                            .changed()
+                                        {
+                                            self.aller = Some(n - 1);
+                                        }
+                                        if ui
+                                            .add_sized(b, egui::Button::new("›"))
+                                            .on_hover_text(t(l, T::PageSuivante))
+                                            .clicked()
+                                        {
+                                            n = (n + 1).min(pages);
+                                            self.aller = Some(n - 1);
+                                        }
+                                    });
+                                    ui.label(t(l, T::AllerPage));
+                                });
+                        }
+                    });
+                });
+        }
         // Bas droit : Outils tout à droite (sous le pouce), puis rétablir et annuler.
         egui::Area::new("coin-bas-droit".into())
             .anchor(Align2::RIGHT_BOTTOM, vec2(-MARGE - d, -MARGE - b))

@@ -175,6 +175,9 @@ pub struct Fanoratana {
     pub(crate) demande_google: bool,
     /// Un point de page à faire venir à l'écran (après une insertion hors de vue).
     pub(crate) montrer: Option<(usize, f32)>,
+    /// Une page à mettre en haut de l'écran (« Aller à la page »), et la carte pour la choisir.
+    pub(crate) aller: Option<usize>,
+    pub(crate) aller_ouvert: bool,
     /// La fin de page a déjà été signalée pour cette page.
     pub(crate) page_proposee: bool,
     pub(crate) modele_formules: std::sync::Arc<std::sync::Mutex<Option<Result<f32, String>>>>,
@@ -269,6 +272,8 @@ impl Fanoratana {
             decalage_haut: 0.0,
             demande_google: false,
             montrer: None,
+            aller: None,
+            aller_ouvert: false,
             page_proposee: false,
         };
         // La dernière leçon, ou la première du coffre.
@@ -415,6 +420,21 @@ impl Fanoratana {
     }
 
     /// Le travail de chaque image, même sans interaction.
+    /// Met le haut de la page `n` (à partir de 0) en haut de l'écran.
+    pub fn aller_a_page(&mut self, n: usize) {
+        self.aller = Some(n);
+    }
+
+    /// Ouvre la carte « Aller à la page » (pour les captures).
+    pub fn ouvrir_aller_a_page(&mut self) {
+        self.aller_ouvert = true;
+    }
+
+    /// La page qui occupe le milieu de l'écran (à partir de 0).
+    pub fn page_courante(&self) -> usize {
+        self.page_vue
+    }
+
     pub fn logic(&mut self, ctx: &egui::Context) {
         self.maintenant = ctx.input(|i| i.time);
         self.maj_quotidienne(ctx);

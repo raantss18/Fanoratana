@@ -106,6 +106,12 @@ impl Fanoratana {
                 self.defil.y -= actuel - (zone.top() + zone.height() * 0.3);
             }
         }
+        // « Aller à la page » : le haut de la page choisie vient en haut de l'écran.
+        if let Some(n) = self.aller.take() {
+            if let Some(r) = self.reperes(zone).get(n) {
+                self.defil.y -= r.origine.y - (zone.top() + 8.0);
+            }
+        }
         let reperes = self.reperes(zone);
         let painter = ui.painter_at(zone);
         // La page vue : celle qui occupe le milieu de l'écran.
@@ -208,19 +214,6 @@ impl Fanoratana {
             }
         }
         self.barre_contexte(ui, zone);
-        // Le numéro de page, discret, en bas au centre (le titre est dans le coin haut gauche).
-        if let Some(o) = &self.ouverte {
-            let n = o.lecon.pages.len();
-            if n > 1 {
-                painter.text(
-                    zone.center_bottom() + vec2(0.0, -26.0),
-                    egui::Align2::CENTER_BOTTOM,
-                    format!("{} / {n}", self.page_vue + 1),
-                    egui::FontId::proportional(14.0),
-                    teinte::DOUX,
-                );
-            }
-        }
     }
 
     /// La barre contextuelle : seulement quand quelque chose est sélectionné.
