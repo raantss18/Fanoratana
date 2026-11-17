@@ -116,7 +116,7 @@ Ordre de priorité (chaque étape est utilisable seule) :
 4. ✅ **Ouvrir depuis Android** (essayé sur la Pad 7 `8df629a` le 2026-11-14 : intention VIEW → nouvelle leçon ; sans leçon ouverte,
    chapitre « Documents › À annoter » ; Linux : glisser-déposer et `fanoratana fichier.pdf`, non essayés à la main) : « Ouvrir avec » / « Partager vers Fanoratana » pour un PDF ou une image (intents VIEW/SEND, déjà
    gérés par la passerelle de mahay) ; sur Linux, glisser-déposer et `fanoratana fichier.pdf`.
-5. 🟡 **Confort** : fait : « 3 / 12 » en bas, touché → curseur et flèches pour aller à une page (`aller_a_une_page`), pages hors écran non décodées, textures bornées ; reste : miniatures des pages ; gomme qui ne touche jamais le fond.
+5. 🟡 **Confort** : fait : « 3 / 12 » en bas, touché → curseur et flèches pour aller à une page (`aller_a_une_page`), pages hors écran non décodées, textures bornées ; plan des pages en vignettes (blocs d'écriture, sans décoder les images) dans la même carte ; reste : vignettes avec l'aperçu réel du PDF ; gomme qui ne touche jamais le fond.
 6. ⬜ **Plus tard** : recherche dans le texte du PDF, copier une zone du PDF dans un cours, PDF protégés (refus clair).
 
 ## 4. Lecture (priorité)

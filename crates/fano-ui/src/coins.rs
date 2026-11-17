@@ -211,19 +211,28 @@ impl Fanoratana {
                 .order(egui::Order::Foreground)
                 .show(ctx, |ui| {
                     let texte = format!("{} / {}", vue + 1, pages);
-                    ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
-                        if pastille(ui, Icone::Page, &texte).clicked() {
-                            self.aller_ouvert = !self.aller_ouvert;
-                        }
-                        if self.aller_ouvert {
-                            Frame::new()
-                                .fill(teinte::PAPIER)
-                                .corner_radius(16)
-                                .shadow(ombre())
-                                .stroke(Stroke::new(1.0, teinte::FILET))
-                                .inner_margin(Margin::same(10))
-                                .show(ui, |ui| {
-                                    ui.set_width(300.0);
+                    if pastille(ui, Icone::Page, &texte).clicked() {
+                        self.aller_ouvert = !self.aller_ouvert;
+                    }
+                });
+            if self.aller_ouvert {
+                egui::Area::new("carte-aller".into())
+                    .anchor(
+                        Align2::CENTER_BOTTOM,
+                        vec2((g - d) / 2.0, -MARGE - b - 66.0 - 56.0),
+                    )
+                    .order(egui::Order::Foreground)
+                    .show(ctx, |ui| {
+                        Frame::new()
+                            .fill(teinte::PAPIER)
+                            .corner_radius(16)
+                            .shadow(ombre())
+                            .stroke(Stroke::new(1.0, teinte::FILET))
+                            .inner_margin(Margin::same(10))
+                            .show(ui, |ui| {
+                                ui.set_width(300.0);
+                                ui.vertical(|ui| {
+                                    ui.label(t(l, T::AllerPage));
                                     let mut n = vue + 1;
                                     ui.horizontal(|ui| {
                                         let b = vec2(48.0, 48.0);
@@ -251,11 +260,13 @@ impl Fanoratana {
                                             self.aller = Some(n - 1);
                                         }
                                     });
-                                    ui.label(t(l, T::AllerPage));
+                                    if let Some(choix) = self.plan_des_pages(ui, vue) {
+                                        self.aller = Some(choix);
+                                    }
                                 });
-                        }
+                            });
                     });
-                });
+            }
         }
         // Bas droit : Outils tout à droite (sous le pouce), puis rétablir et annuler.
         egui::Area::new("coin-bas-droit".into())
@@ -331,6 +342,62 @@ impl Fanoratana {
     }
 
     /// La carte Outils : ce qu'on change souvent, chaque ligne nommée ; choisir un outil la referme.
+    /// Le plan des pages : une vignette par page (les blocs d'écriture, sans rien décoder), la page vue cerclée.
+    fn plan_des_pages(&self, ui: &mut egui::Ui, vue: usize) -> Option<usize> {
+        let o = self.ouverte.as_ref()?;
+        let (w, h) = o.lecon.format.taille();
+        let (vw, vh): (f32, f32) = (44.0, 44.0 * h / w);
+        let mut choix = None;
+        egui::ScrollArea::horizontal()
+            .id_salt("plan-pages")
+            .max_height(vh.max(48.0) + 12.0)
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    for (i, page) in o.lecon.pages.iter().enumerate() {
+                        let (r, rep) =
+                            ui.allocate_exact_size(vec2(vw.max(48.0), vh.max(48.0)), Sense::click());
+                        rep.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &format!("{}", i + 1))
+                        });
+                        let feuille = Rect::from_center_size(r.center(), vec2(vw, vh));
+                        let p = ui.painter();
+                        p.rect_filled(feuille, 2.0, Color32::WHITE);
+                        for e in &page.elements {
+                            let b = e.bbox();
+                            let k = vw / w;
+                            let m = Rect::from_min_size(
+                                feuille.min + vec2(b.min.x * k, b.min.y * k),
+                                vec2((b.width() * k).max(1.5), (b.height() * k).max(1.5)),
+                            )
+                            .intersect(feuille);
+                            p.rect_filled(m, 0.5, teinte::DOUX);
+                        }
+                        let actif = i == vue;
+                        p.rect_stroke(
+                            feuille,
+                            2.0,
+                            Stroke::new(
+                                if actif { 2.5 } else { 1.0 },
+                                if actif { teinte::GRAPHITE } else { teinte::FILET },
+                            ),
+                            egui::StrokeKind::Outside,
+                        );
+                        p.text(
+                            feuille.center(),
+                            Align2::CENTER_CENTER,
+                            format!("{}", i + 1),
+                            egui::FontId::proportional(12.0),
+                            teinte::GRAPHITE,
+                        );
+                        if rep.clicked() {
+                            choix = Some(i);
+                        }
+                    }
+                });
+            });
+        choix
+    }
+
     fn carte_outils(&mut self, ui: &mut egui::Ui) {
         let l = self.langue;
         widgets::section(ui, t(l, T::Couleur));

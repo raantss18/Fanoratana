@@ -2,7 +2,7 @@
 
 ## [Non publié]
 
-- Aller à une page d'un long document : touche « 3 / 12 » en bas, puis le curseur ou les flèches. / Jump to any page of a long document: tap “3 / 12” at the bottom, then use the slider or arrows.
+- Aller à une page d'un long document : touche « 3 / 12 » en bas, puis le curseur, les flèches ou les vignettes des pages. / Jump to any page of a long document: tap “3 / 12” at the bottom, then use the slider, the arrows or the page thumbnails.
 
 - Un long PDF n'use plus la mémoire : seules les pages visibles sont décodées et les plus anciennes sont libérées. / A long PDF no longer eats memory: only visible pages are decoded and the oldest are released.
 
