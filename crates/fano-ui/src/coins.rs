@@ -206,8 +206,10 @@ impl Fanoratana {
         let pages = self.ouverte.as_ref().map_or(0, |o| o.lecon.pages.len());
         if pages > 1 {
             let vue = self.page_vue.min(pages - 1);
+            // Sur la rangée du bas quand elle a la place (la pastille ne cache pas l'écriture), au-dessus sinon.
+            let bas = if ecran.width() >= 600.0 { 0.0 } else { 66.0 };
             egui::Area::new("coin-bas-centre".into())
-                .anchor(Align2::CENTER_BOTTOM, vec2((g - d) / 2.0, -MARGE - b - 66.0))
+                .anchor(Align2::CENTER_BOTTOM, vec2((g - d) / 2.0, -MARGE - b - bas))
                 .order(egui::Order::Foreground)
                 .show(ctx, |ui| {
                     let texte = format!("{} / {}", vue + 1, pages);
@@ -219,7 +221,7 @@ impl Fanoratana {
                 egui::Area::new("carte-aller".into())
                     .anchor(
                         Align2::CENTER_BOTTOM,
-                        vec2((g - d) / 2.0, -MARGE - b - 66.0 - 56.0),
+                        vec2((g - d) / 2.0, -MARGE - b - bas - 56.0),
                     )
                     .order(egui::Order::Foreground)
                     .show(ctx, |ui| {
